@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { copyFileSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { copyFileSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
 const root = new URL('../', import.meta.url);
@@ -67,7 +67,6 @@ const manifest = {
     'THIRD_PARTY_NOTICES.txt',
     'LICENSE',
     'README.md',
-    'docs/CI.md',
   ],
   license: 'MIT',
   sideEffects: false,
@@ -76,8 +75,6 @@ const manifest = {
 writeFileSync(new URL('pkg/package.json', root), `${JSON.stringify(manifest, null, 2)}\n`);
 copyFileSync(new URL('LICENSE', root), new URL('pkg/LICENSE', root));
 copyFileSync(new URL('README.md', root), new URL('pkg/README.md', root));
-mkdirSync(new URL('pkg/docs/', root), { recursive: true });
-copyFileSync(new URL('docs/CI.md', root), new URL('pkg/docs/CI.md', root));
 
 // Cargo metadata remains the dependency inventory. Notices are generated release files.
 let notices =

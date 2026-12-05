@@ -9,7 +9,7 @@ Use formats that Symphonia already supports. A new format does not justify anoth
 The initial selection includes WAV PCM, AIFF PCM, FLAC, Ogg Vorbis, MP3, AAC-LC and ALAC.
 AAC supports ADTS and MP4/M4A. HE-AAC, Opus, APE audio and WavPack are not included.
 Matroska (MKV/MKA) supports the enabled audio codecs; it does not add Opus support or video playback.
-The `ape` Cargo feature only reads APE metadata.
+Symphonia's `ape` feature, which this wrapper enables, only reads APE metadata.
 
 The decoder detects file contents and selects one audio track through Symphonia.
 For Matroska, an omitted `FlagDefault` can cause selection of the first audio track even when another track is implicitly the default.
@@ -39,16 +39,13 @@ while let Some(samples) = decoder.next_chunk()? {
 ## Browser and Vite
 
 Install the versioned `.tgz` from this repository's GitHub Release.
-The repository must have a published release before this remote installation works.
 Do not install the source checkout as an npm Git dependency: that checkout contains no prebuilt WASM.
 
 ```sh
 npm install --save-exact https://github.com/gumi-conqueror/audio-decode/releases/download/v0.2.0/gumi-conqueror-audio-decode-0.2.0.tgz
 ```
 
-Use the decoder inside a module Worker:
-
-Set Vite's `worker.format` to `es` when the Worker uses top-level `await`.
+Use the decoder inside a module Worker. Set Vite's `worker.format` to `es` when the Worker uses top-level `await`.
 
 ```js
 import init, { AudioDecoder } from '@gumi-conqueror/audio-decode';
@@ -74,33 +71,12 @@ Dropping the native decoder, freeing the WASM decoder, or terminating its Worker
 
 ## Development
 
-Install Node 26, the pinned Rust toolchain, and `wasm-pack 0.14.0`.
-Install the WASM target with `rustup target add wasm32-unknown-unknown`.
-FFmpeg is needed only to regenerate synthetic fixtures.
-
-```sh
-npm ci
-cargo fmt --all --check
-cargo test --locked --workspace
-cargo clippy --locked --workspace --all-targets -- -D warnings
-cargo doc --locked --workspace --no-deps
-npm run build
-npm test
-npm run package
-npm run test:browser
-```
-
-Local native checks use debug. The WASM package is always optimized because it is a distributable dependency.
-`npm run package` packs the existing tested WASM output. It does not compile it again.
-`npm run test:browser` installs that tarball into a temporary Vite consumer, then tests its built module Worker in Chromium.
-Install Chromium locally with `npm exec -- playwright install chromium` before that test.
-Do not copy generated files into source control.
-
-See [CI and distribution](docs/CI.md) for build order, caches, release promotion and application integration.
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) lists every check and its order.
+Locally, `npm run test:browser` also needs Chromium: `npm exec -- playwright install chromium`.
 
 ## Licensing
 
 The WASM package includes generated `THIRD_PARTY_NOTICES.txt`, full dependency license texts, and exact-version source URLs.
-The list comes from locked Cargo metadata rather than a second handwritten dependency database.
-The root `LICENSE` applies to this wrapper, not to Symphonia.
+Ship that file with your application's notices: npm metadata names only the MIT wrapper, not the embedded Rust dependencies.
 Native applications must include their own notices for their resolved Cargo dependencies.
+Codec patent questions are separate from source-code licenses.

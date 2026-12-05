@@ -19,4 +19,6 @@ wasm-bindgen.workspace = true
 workspace = true
 
 [package.metadata.wasm-pack.profile.release]
+# LLVM already optimizes the release build. Skipping Binaryen avoids a second optimizer
+# version and its download; measure the package size before enabling it.
 wasm-opt = false
