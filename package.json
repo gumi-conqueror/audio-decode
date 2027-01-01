@@ -13,7 +13,7 @@
     "fixtures": "node scripts/generate-fixtures.mjs"
   },
   "devDependencies": {
-    "playwright": "1.65.1",
+    "playwright": "1.66.1",
     "vite": "8.4.1"
   }
 }
